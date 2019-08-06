@@ -351,18 +351,15 @@ We terminate a episode when the rod inclined more than +-50 degs or the slider p
 
 }
 ```
+The complete example files can be found from [here](https://github.com/inkyusa/raisimGym/tree/master/raisim_gym/env/env/cartpole).
+### 4. create python script and compile the environment
+WIP
 
-### 4. training using Raisim
-
-[[imgs/cartpole/tb.png]]
-
-### 5. testing the trained model
-
-
-
-
-
-
+### 5. training using Raisim
+Training procedure is same as other examples and go to the root folder (`raisimGym`) and execute the following command. 
+```shell
+python3 scripts/cartpole --mode train cartpole_tutorial.py
+```
 
 0 policy update | 50 policy update  
 :-----------------------------------:|:------------------------------------:
@@ -371,5 +368,20 @@ We terminate a episode when the rod inclined more than +-50 degs or the slider p
 100 policy update   | 200 policy update  
 :-----------------------------------:|:------------------------------------:
 [[imgs/cartpole/100.gif]] | [[imgs/cartpole/200.gif]]
+
+[[imgs/cartpole/tb.png]]
+
+### 6. testing the trained model
+```shell
+python3 scripts/cartpole --mode test --weight ../path/to/pretrained/weight cartpole_tutorial.py
+```
+
+
+
+
+
+
+
+
 
 
