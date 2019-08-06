@@ -198,7 +198,10 @@ class ENVIRONMENT : public RaisimGymEnv {
     actionDim_ = 1;
     actionMean_.setZero(actionDim_); actionStd_.setZero(actionDim_);
     obMean_.setZero(obDim_); obStd_.setZero(obDim_);
+```
+`gc_` and `gv_` denote the generalized coordinate and velocity of our cart pole system (more detail theoritical explanation can be found from [Raisim Manual](https://slides.com/jeminhwangbo/raisim-manual#/5/6)). 
 
+```c++
     /// action & observation scaling
     actionMean_ = gc_init_.tail(actionDim_);
     actionStd_.setConstant(0.6);
