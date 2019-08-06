@@ -42,7 +42,7 @@ go to `raisim_gym/env/env/cartpole` and create another folder named `cartpole` (
 #### 2.1 1D Cart pole
 We will create 4 links; `world`, `sliderBar`, `slider`, and `rod` with 3 joints; `world_to_sliderBar`, `sliderBar_to_slider`, and `slider_to_rod`. The figure below illustrates details and you can easily find the corresponding entities.
 <p align="center">
-[[imgs/cartpole/urdf_explain.jpg | height = 450px ]]
+[[imgs/cartpole/urdf_explain.jpg]]
 </p>
 Let's add 4 links in the cartpole.urdf file as follow;
 
@@ -353,6 +353,8 @@ We terminate a episode when the rod inclined more than +-50 degs or the slider p
 ```
 
 ### 4. training using Raisim
+
+[[imgs/cartpole/tb.png]]
 
 ### 5. testing the trained model
 
