@@ -199,7 +199,11 @@ class ENVIRONMENT : public RaisimGymEnv {
     actionMean_.setZero(actionDim_); actionStd_.setZero(actionDim_);
     obMean_.setZero(obDim_); obStd_.setZero(obDim_);
 ```
-`gc_` and `gv_` denote the generalized coordinate and velocity of our cart pole system (more detail theoritical explanation can be found from [Raisim Manual](https://slides.com/jeminhwangbo/raisim-manual#/5/6)). 
+`gc_` and `gv_` denote the generalized coordinate and velocity of our cart pole system (more detail theoritical explanation can be found from [Raisim Manual](https://slides.com/jeminhwangbo/raisim-manual#/5/6)), so that the dimensions of `gc_` (i.e., `gcDim_` is 2 which correspondence slider position and rod angle) and `gvDim_` is 2 as well which are slider's linear velocity and rod angular velocity.
+
+We set `nJoints_` as 2 since there are two joints; prismatic and revolute. Finally, we define the dimensions of our observations (4) and action (1). 
+
+Next, we set a visualization routine, action scale, and load Reward coefficients. Rewards can be logged with `gui::rewardLogger` alongside with tensorboard, or console print messages. You can find the rewards from [Raisim Application Window](#21-1d-cart-pole).
 
 ```c++
     /// action & observation scaling
@@ -241,6 +245,9 @@ class ENVIRONMENT : public RaisimGymEnv {
     }
   }
 ```
+
+`reset` function is called whenever an episode terminated either end up with terminal conditions or reach to the maximum episode length. For simplity, we just set the slider's state with `gc_init_` and `gv_init_` which are all zeros. but you can provide better variations that may be able to learn a more robust and efficient model.
+
 ```c++
   ~ENVIRONMENT() final = default;
 
@@ -252,7 +259,12 @@ class ENVIRONMENT : public RaisimGymEnv {
     if(visualizable_)
       gui::rewardLogger.clean();
   }
+```
+The `step` function gets called everystep and performs set action, one step integration, and reward computation. From the below note that we define 2 dims vector for generalized force (gf) and set only the first element which corresponds to the pushing force and leaves the second as zero (if we set it non-zero value, this implies we apply some torque to the revolute joint that we don't want in this example).
 
+For the reward calculation, we use the same reward formulation as of openai gym's cart pole [example](https://github.com/openai/gym/blob/5e6f11d07781404459672e114cb86cb6a1a015c6/gym/envs/classic_control/cartpole.py#L119) (which set reward=1 if an episode survived) and add the squared sum of action to prevent some exaggerated action command.
+
+```c++
   float step(const Eigen::Ref<EigenVec>& action) final {
     /// action scaling
     actionScaled_ = action.cast<double>()*1000;
@@ -285,7 +297,11 @@ class ENVIRONMENT : public RaisimGymEnv {
   void updateExtraInfo() final {
     extraInfo_["reward"] = reward_;
   }
+```
 
+In the observation update, we set `obDouble_` with the generalized coordinate, `gc_`, and velocity `gv_` and scaled them predefined mean and standard deviation. The order of observation is matter, it is recommended to keep eyes on the order.
+
+```c++
   void updateObservation() {
     cartpole_->getState(gc_, gv_);
     obDouble_.setZero(obDim_); obScaled_.setZero(obDim_);
@@ -297,7 +313,10 @@ class ENVIRONMENT : public RaisimGymEnv {
     /// convert it to float
     ob = obScaled_.cast<float>();
   }
-
+```
+We terminate a episode when the rod inclined more than +-50 degs or the slider positioned out of +-2m.
+ 
+```c++
   bool isTerminalState(float& terminalReward) final {
     terminalReward = float(terminalRewardCoeff_);
     //If the angle of pole is greater than +-50 degs or the cart position is greater than +-2m,
