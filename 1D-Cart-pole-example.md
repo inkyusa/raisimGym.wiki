@@ -10,8 +10,9 @@ This tutorial introduces the following and if you are already familiar with any,
   * [2.1 1D Cart pole](#21-1d-cart-pole)
   * [2.2 Configuration file](#22-configuration-file)
 - [3. Raisim Environment.hpp](#3-raisim-environmenthpp)
-- [4. training using Raisim](#4-training-using-raisim)
-- [5. testing the trained model](#5-testing-the-trained-model)
+- [4. create python script and compile the environment](#4-create-python-script-and-compile-the-environment)
+- [5. training using Raisim](#5-training-using-raisim)
+- [6. testing the trained model](#6-testing-the-trained-model)
 
 
 ### 1. adding a new Raisim environment
@@ -352,6 +353,7 @@ We terminate a episode when the rod inclined more than +-50 degs or the slider p
 }
 ```
 The complete example files can be found from [here](https://github.com/inkyusa/raisimGym/tree/master/raisim_gym/env/env/cartpole).
+
 ### 4. create python script and compile the environment
 We need a python script to train/test the environment we just created. To do this, go to the `raisimGym/scripts` and create `cartpole_tutorial.py` file.
 The contents will be similar as of [laikago example](../../blob/master/scripts/laikago_blind_locomotion.py) but we will add `test mode` that will allow to immediately test a pretrained model.
@@ -445,9 +447,9 @@ else:
             running_reward = 0.0
             ep_len = 0
 ```
-As mentioned earlier, there are hyperparameters of algorithm we are using (i.e., PPO2) and (such params; `cfg['environment']['nminibatches']`, and cfg['environment']['total_timesteps'], etc.). These values are defined in [configuration file](#22-configuration-file) and you can alter them while training.
+As mentioned earlier, there are hyperparameters of algorithm we are using (i.e., PPO2) and (such params; `cfg['environment']['nminibatches']`, and `cfg['environment']['total_timesteps']`, etc.). These values are defined in [configuration file](#22-configuration-file) and you can alter them while training.
 
-Let's compile the example and move to the training section. Go to the root folder (i.e., `raisimGym`) and execute the following command line.
+Let's compile the example and move to the next section. Go to the root folder (i.e., `raisimGym`) and execute the following command line.
 ```
 python3 setup.py install --CMAKE_PREFIX_PATH $LOCAL_BUILD --env cartpole
 ```
@@ -476,9 +478,9 @@ The figure below exemplifies one of the training sessions which took 5 mins for 
 ### 6. testing the trained model
 Once you finished training, we can deploy it by simply switching the mode. The command below will load a pretrained weight and perform a test for 100,000 timesteps.
 ```shell
-python3 scripts/cartpole --mode test --weight ../path/to/pretrained/weight cartpole_tutorial.py
+python3 scripts/cartpole --mode test --weight ./weights/cartpole_tutorial/cartpole.pkl cartpole_tutorial.py
 ```
-
+You should be able to see the trained model in action.
 
 
 
