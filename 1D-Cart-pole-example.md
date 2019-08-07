@@ -453,7 +453,7 @@ python3 setup.py install --CMAKE_PREFIX_PATH $LOCAL_BUILD --env cartpole
 ```
 
 ### 5. training using Raisim
-Training procedure is same as other examples and go to the root folder (`raisimGym`) and execute the following command. 
+Training procedure is the same as other examples and go to the root folder (`raisimGym`) and execute the following command. 
 ```shell
 python3 scripts/cartpole --mode train cartpole_tutorial.py
 ```
@@ -469,11 +469,12 @@ By default, we visualize the trained model every 50 policy updates and will be a
 
 By default, we also enabled tensorboard logger. Once you run the above command, your default browser will be opened and you can monitor the training progress (maybe select `SCALAR` from the top right-most drop-down menu to see episode_reward and episode_length).
 
-The figure below exemplifies one of the training sessions which took 5 mins for 1M timesteps (200 policy update). 
+The figure below exemplifies one of the training sessions which took 5 mins for 1M timesteps (200 policy update).
+
 [[imgs/cartpole/tb.png]]
 
 ### 6. testing the trained model
-Once you finished training, we can deploy it by simply switching the mode. The command below will load a pretrained weight and perform a test for 100,000 
+Once you finished training, we can deploy it by simply switching the mode. The command below will load a pretrained weight and perform a test for 100,000 timesteps.
 ```shell
 python3 scripts/cartpole --mode test --weight ../path/to/pretrained/weight cartpole_tutorial.py
 ```
