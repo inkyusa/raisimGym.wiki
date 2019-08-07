@@ -475,12 +475,13 @@ The figure below exemplifies one of the training sessions which took 5 mins for 
 <p align="center">
 [[imgs/cartpole/tb.png]]
 </p>
+
 ### 6. testing the trained model
 Once you finished training, we can deploy it by simply switching the mode. The command below will load a pretrained weight and perform a test for 100,000 timesteps.
 ```shell
 python3 scripts/cartpole --mode test --weight ./weights/cartpole_tutorial/cartpole.pkl cartpole_tutorial.py
 ```
-You should be able to see the trained model in action.
+You should be able to see the trained model in action (similar as 200 policy update animation above).
 
 
 
