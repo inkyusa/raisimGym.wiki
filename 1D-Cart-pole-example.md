@@ -1,4 +1,4 @@
-In this page, we present a very simple toy example; 1D cart pole problem for better understanding and easy-of-use RaisimGym. To do this tutorial, we assume that you already set up raisimGym as presented in [README](../../blob/master/README.md) and are able to run one of the examples. It is also worth mentioning that [RaiSim Manual](https://slides.com/jeminhwangbo/raisim-manual) introduces fundamental ideas of Raisim, very useful theoretical background and examples so that it is strongly recommended to have a look alongside with this page.
+In this tutorial, we present a 1D cart pole problem. We will assume that you already set up raisimGym as presented in [README](../../blob/master/README.md) and are able to run one of the examples. It is also worth mentioning that [RaiSim Manual](https://slides.com/jeminhwangbo/raisim-manual) introduces fundamental ideas, theoretical background and examples of Raisim so it is strongly recommended to have a look alongside with this page.
 
 This tutorial introduces the following and if you are already familiar with any, feel free to skip.
 
@@ -167,7 +167,7 @@ using namespace std;
 #define rad2deg(ang) ((ang) * 180.0 / M_PI)
 ```
 
-In the constructor, we need to do several things; load the URDF file, configure the environment including action and observation define, and their scaling. In this example, we have only **`one action`** and **`four observations`**. The action is the pushing-force that we apply to the slider along x-axis and four observations are cart position (x), tilted angle of the rod (theta), cart linear velocity (x_dot), and angular velocity of the rod (theta_dot).
+In the constructor, we need to take several steps; load the URDF file, configure the environment including action and observation definitions and their scaling. In this example, we have only **`one action`** and **`four observations`**. The action is the pushing-force that we apply to the slider along the x-axis and four observations are cart position (x), tilted angle of the rod (theta), cart linear velocity (x_dot), and angular velocity of the rod (theta_dot).
 
 ```c++
 namespace raisim {
@@ -200,11 +200,11 @@ class ENVIRONMENT : public RaisimGymEnv {
     actionMean_.setZero(actionDim_); actionStd_.setZero(actionDim_);
     obMean_.setZero(obDim_); obStd_.setZero(obDim_);
 ```
-`gc_` and `gv_` denote the generalized coordinate and velocity of our cart pole system (more detail theoritical explanation can be found from [Raisim Manual](https://slides.com/jeminhwangbo/raisim-manual#/5/6)), so that the dimensions of `gc_` (i.e., `gcDim_` is 2 which correspondence slider position and rod angle) and `gvDim_` is 2 as well which are slider's linear velocity and rod angular velocity.
+`gc_` and `gv_` denote the generalized coordinate and velocity of our cart pole system, respectivly (more detail theoritical explanation can be found from [Raisim Manual](https://slides.com/jeminhwangbo/raisim-manual#/5/6)), so that the dimensions of `gc_` (i.e., `gcDim_` is 2 which correspondence the slider position and the rod angle) and `gvDim_` is 2 as well which are the slider's linear velocity and the rod angular velocity.
 
-We set `nJoints_` as 2 since there are two joints; prismatic and revolute. Finally, we define the dimensions of our observations (4) and action (1). 
+We set `nJoints_` as 2 since there are two joints; prismatic and revolute. Finally, we define the dimensions of our observations 4 and action 1. 
 
-Next, we set a visualization routine, action scale, and load Reward coefficients. Rewards can be logged with `gui::rewardLogger` alongside with tensorboard, or console print messages. You can find the rewards from [Raisim Application Window](#21-1d-cart-pole).
+Next, we set a visualization routine, action scale, and load Reward coefficients. Rewards can be logged with `gui::rewardLogger` and displayed on [Raisim Application Window](#21-1d-cart-pole).
 
 ```c++
     /// action & observation scaling
@@ -247,7 +247,7 @@ Next, we set a visualization routine, action scale, and load Reward coefficients
   }
 ```
 
-`reset` function is called whenever an episode terminated either end up with terminal conditions or reach to the maximum episode length. For simplity, we just set the slider's state with `gc_init_` and `gv_init_` which are all zeros. but you can provide better variations that may be able to learn a more robust and efficient model.
+`reset` function is called whenever an episode terminates due to reaching either a terminal condition or the maximum episode length. For simplicity, the reset state ('gc_init_` and `gv_init_`) are all zeros in this example. 
 
 ```c++
   ~ENVIRONMENT() final = default;
@@ -261,9 +261,9 @@ Next, we set a visualization routine, action scale, and load Reward coefficients
       gui::rewardLogger.clean();
   }
 ```
-The `step` function gets called everystep and performs set action, one step integration, and reward computation. From the below note that we define 2 dims vector for generalized force (gf) and set only the first element which corresponds to the pushing force and leaves the second as zero (if we set it non-zero value, this implies we apply some torque to the revolute joint that we don't want in this example).
+The `step` function is called every training step. It sets the action, integrates the simulation (possibly multiple times), and computes the reward. From the below note that we define a 2-dimensional vector for generalized force (gf) and set only the first element which corresponds to the pushing force. The second element is left to zero (if we set it non-zero value, this implies we apply torque to the revolute joint that we don't want in this example).
 
-For the reward calculation, we use the same reward formulation as of openai gym's cart pole [example](https://github.com/openai/gym/blob/5e6f11d07781404459672e114cb86cb6a1a015c6/gym/envs/classic_control/cartpole.py#L119) (which set reward=1 if an episode survived) and add the squared sum of action to prevent some exaggerated action command.
+For the reward calculation, we use the same reward formulation as of openai gym's cart pole [example](https://github.com/openai/gym/blob/5e6f11d07781404459672e114cb86cb6a1a015c6/gym/envs/classic_control/cartpole.py#L119) (which set reward=1 if an episode survived) and add the squared sum of action for regularization.
 
 ```c++
   float step(const Eigen::Ref<EigenVec>& action) final {
@@ -300,7 +300,7 @@ For the reward calculation, we use the same reward formulation as of openai gym'
   }
 ```
 
-In the observation update, we set `obDouble_` with the generalized coordinate, `gc_`, and velocity `gv_` and scaled them predefined mean and standard deviation. The order of observation is matter, it is recommended to keep eyes on the order.
+In the observation update, we set `obDouble_` with the generalized coordinate, `gc_` and velocity `gv_`, and scaled them with the predefined mean and standard deviation. The order of observations matters, as their scaling is predefined.
 
 ```c++
   void updateObservation() {
@@ -315,7 +315,7 @@ In the observation update, we set `obDouble_` with the generalized coordinate, `
     ob = obScaled_.cast<float>();
   }
 ```
-We terminate a episode when the rod inclined more than +-50 degs or the slider positioned out of +-2m.
+We terminate an episode when the rod inclination falls below 50 degs or when the slider positioned deviates more than 2 m from the initial position.
  
 ```c++
   bool isTerminalState(float& terminalReward) final {
@@ -455,7 +455,7 @@ python3 setup.py install --CMAKE_PREFIX_PATH $LOCAL_BUILD --env cartpole
 ```
 
 ### 5. training using Raisim
-Training procedure is the same as other examples and go to the root folder (`raisimGym`) and execute the following command. 
+The training procedure is the same as other examples and go to the root folder (`raisimGym`) and execute the following command. 
 ```shell
 python3 scripts/cartpole --mode train cartpole_tutorial.py
 ```
